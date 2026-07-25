@@ -34,9 +34,10 @@ O menu interativo será exibido no terminal:
 5. Ver fila de atendimento
 6. Chamar próximo paciente
 7. Alterar prioridade
-8. Estatísticas
-9. Carregar pacientes da API simulada
-10. Finalizar atendimento
+8. Ver histórico de prioridade
+9. Estatísticas
+10. Carregar pacientes da API simulada
+11. Finalizar atendimento
 0. Sair
 ```
 
@@ -81,11 +82,18 @@ Escolha a opção `9`. O sistema lê `data/pacientes-externos.json` de forma ass
 
 1. Opção `5` — lista a fila ordenada (prioridade + ordem de chegada)
 2. Opção `6` — chama o próximo paciente (`status: em_atendimento`)
-3. Opção `10` — finaliza o atendimento
+3. Opção `11` — finaliza o atendimento
 
-### 4) Estatísticas
+### 4) Alterar e consultar histórico de prioridade
 
-Opção `8` exibe total de pacientes, média de idade, contagem por prioridade/status e se há emergência aguardando.
+1. Opção `7` — altera a prioridade manualmente (registra `alteracao_manual`)
+2. Opção `8` — lista o histórico com data, prioridade anterior → nova e motivo
+
+Motivos possíveis: `cadastro_inicial`, `alteracao_manual`, `reclassificacao_sintomas`, `reclassificacao_idade`.
+
+### 5) Estatísticas
+
+Opção `9` exibe total de pacientes, média de idade, contagem por prioridade/status e se há emergência aguardando.
 
 ## Modelo de prioridade
 
@@ -130,9 +138,9 @@ SistemadeTriagemparaUPA/
 
 **Onde:** `src/pacientes/pacienteService.ts`, `src/types/paciente.ts`
 
-**Como:** o sistema permite cadastrar pacientes com nome, idade, CPF, telefone, e-mail, sintomas, data de chegada e prioridade. Também é possível listar, buscar por id/nome/CPF e atualizar informações.
+**Como:** o sistema permite cadastrar pacientes com nome, idade, CPF, telefone, e-mail, sintomas, data de chegada e prioridade. Também é possível listar, buscar por id/nome/CPF, atualizar informações e **registrar o histórico de alterações de prioridade** (data, nível anterior, nível novo e motivo).
 
-**Decisão técnica:** armazenamento em memória (array tipado) para manter o foco em tipagem e regras de negócio, sem banco de dados.
+**Decisão técnica:** armazenamento em memória (array tipado) para manter o foco em tipagem e regras de negócio, sem banco de dados. Cada mudança de prioridade (manual ou por reclassificação) gera um registro em `historicoPrioridade`.
 
 ### R02 — Organização das funcionalidades do sistema
 
@@ -172,7 +180,7 @@ SistemadeTriagemparaUPA/
 
 **Onde:** pasta `tests/`
 
-**Como:** testes com `node:test` e `node:assert/strict` cobrindo validadores, classificação, cadastro, fila e operações assíncronas da API.
+**Como:** testes com `node:test` e `node:assert/strict` cobrindo validadores, classificação, cadastro, fila, histórico de prioridade, fluxos integrados e operações assíncronas da API.
 
 ```bash
 npm test

@@ -15,6 +15,21 @@ export const ROTULOS_PRIORIDADE: Record<NivelPrioridade, string> = {
 
 export type StatusAtendimento = 'aguardando' | 'em_atendimento' | 'finalizado';
 
+/** Motivo registrado em cada mudança de prioridade */
+export type MotivoAlteracaoPrioridade =
+  | 'cadastro_inicial'
+  | 'alteracao_manual'
+  | 'reclassificacao_sintomas'
+  | 'reclassificacao_idade';
+
+/** Registro imutável de uma alteração de prioridade */
+export interface HistoricoAlteracaoPrioridade {
+  data: Date;
+  prioridadeAnterior: NivelPrioridade | null;
+  prioridadeNova: NivelPrioridade;
+  motivo: MotivoAlteracaoPrioridade;
+}
+
 export interface Paciente {
   id: string;
   nome: string;
@@ -26,12 +41,13 @@ export interface Paciente {
   dataChegada: Date;
   prioridade: NivelPrioridade;
   status: StatusAtendimento;
+  historicoPrioridade: HistoricoAlteracaoPrioridade[];
 }
 
 /** Dados necessários para cadastrar um paciente (omite campos gerados pelo sistema) */
 export type DadosCadastroPaciente = Omit<
   Paciente,
-  'id' | 'dataChegada' | 'prioridade' | 'status'
+  'id' | 'dataChegada' | 'prioridade' | 'status' | 'historicoPrioridade'
 >;
 
 /** Campos permitidos na atualização parcial (Utility Type Partial + Pick) */

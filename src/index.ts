@@ -11,6 +11,7 @@ import {
   buscarPorNome,
   atualizarPaciente,
   alterarPrioridade,
+  obterHistoricoPrioridade,
 } from './pacientes/pacienteService.js';
 import { obterFila, chamarProximo, finalizarAtendimento, tamanhoFila } from './fila/filaAtendimento.js';
 import { gerarRelatorio, listarPorPrioridade } from './estatisticas/relatorios.js';
@@ -29,9 +30,10 @@ function exibirMenu(): void {
 5. Ver fila de atendimento
 6. Chamar próximo paciente
 7. Alterar prioridade
-8. Estatísticas
-9. Carregar pacientes da API simulada
-10. Finalizar atendimento
+8. Ver histórico de prioridade
+9. Estatísticas
+10. Carregar pacientes da API simulada
+11. Finalizar atendimento
 0. Sair
 `);
 }
@@ -161,6 +163,32 @@ async function mudarPrioridade(): Promise<void> {
   try {
     const p = alterarPrioridade(id, nivel);
     console.log(`\nPrioridade alterada para ${p.prioridade} (${rotuloPrioridade(p.prioridade)}).`);
+    console.log(`Histórico: ${p.historicoPrioridade.length} registro(s).`);
+  } catch (erro) {
+    console.error(`\nErro: ${erro instanceof Error ? erro.message : erro}`);
+  }
+}
+
+async function verHistorico(): Promise<void> {
+  const id = await perguntar('ID do paciente: ');
+  try {
+    const historico = obterHistoricoPrioridade(id);
+    console.log('\n--- Histórico de prioridade ---');
+    if (historico.length === 0) {
+      console.log('Nenhum registro.');
+      return;
+    }
+
+    for (const item of historico) {
+      const de =
+        item.prioridadeAnterior === null
+          ? '(inicial)'
+          : `P${item.prioridadeAnterior} (${rotuloPrioridade(item.prioridadeAnterior)})`;
+      const para = `P${item.prioridadeNova} (${rotuloPrioridade(item.prioridadeNova)})`;
+      console.log(
+        `- ${item.data.toLocaleString('pt-BR')} | ${de} → ${para} | motivo: ${item.motivo}`,
+      );
+    }
   } catch (erro) {
     console.error(`\nErro: ${erro instanceof Error ? erro.message : erro}`);
   }
@@ -230,12 +258,15 @@ async function main(): Promise<void> {
         await mudarPrioridade();
         break;
       case '8':
-        estatisticas();
+        await verHistorico();
         break;
       case '9':
-        await carregarApi();
+        estatisticas();
         break;
       case '10':
+        await carregarApi();
+        break;
+      case '11':
         await finalizar();
         break;
       case '0':

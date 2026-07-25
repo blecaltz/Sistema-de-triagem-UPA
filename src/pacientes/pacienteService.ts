@@ -5,6 +5,8 @@ import { randomUUID } from 'node:crypto';
 import type {
   DadosAtualizacaoPaciente,
   DadosCadastroPaciente,
+  HistoricoAlteracaoPrioridade,
+  MotivoAlteracaoPrioridade,
   NivelPrioridade,
   Paciente,
 } from '../types/paciente.js';
@@ -12,6 +14,20 @@ import { classificarPrioridade } from '../classificacao/classificar.js';
 import { validarDadosCadastro } from '../validacoes/validadores.js';
 
 let pacientes: Paciente[] = [];
+
+function registrarHistorico(
+  paciente: Paciente,
+  prioridadeNova: NivelPrioridade,
+  motivo: MotivoAlteracaoPrioridade,
+  prioridadeAnterior: NivelPrioridade | null = paciente.prioridade,
+): HistoricoAlteracaoPrioridade {
+  return {
+    data: new Date(),
+    prioridadeAnterior,
+    prioridadeNova,
+    motivo,
+  };
+}
 
 export function limparPacientes(): void {
   pacientes = [];
@@ -59,6 +75,14 @@ export function cadastrarPaciente(dados: DadosCadastroPaciente): Paciente {
     dataChegada: new Date(),
     prioridade,
     status: 'aguardando',
+    historicoPrioridade: [
+      {
+        data: new Date(),
+        prioridadeAnterior: null,
+        prioridadeNova: prioridade,
+        motivo: 'cadastro_inicial',
+      },
+    ],
   };
 
   pacientes.push(paciente);
@@ -79,14 +103,32 @@ export function atualizarPaciente(
     ...atual,
     ...dados,
     sintomas: dados.sintomas ? [...dados.sintomas] : atual.sintomas,
+    historicoPrioridade: [...atual.historicoPrioridade],
   };
+
+  // Prioridade forçada manualmente
+  if (dados.prioridade !== undefined && dados.prioridade !== atual.prioridade) {
+    atualizado.historicoPrioridade.push(
+      registrarHistorico(atual, dados.prioridade, 'alteracao_manual'),
+    );
+  }
 
   // Se sintomas ou idade mudarem e prioridade não foi forçada, reclassifica
   if ((dados.sintomas || dados.idade !== undefined) && dados.prioridade === undefined) {
-    atualizado.prioridade = classificarPrioridade(
+    const novaPrioridade = classificarPrioridade(
       atualizado.sintomas,
       atualizado.idade,
     );
+
+    if (novaPrioridade !== atual.prioridade) {
+      const motivo: MotivoAlteracaoPrioridade = dados.sintomas
+        ? 'reclassificacao_sintomas'
+        : 'reclassificacao_idade';
+      atualizado.historicoPrioridade.push(
+        registrarHistorico(atual, novaPrioridade, motivo),
+      );
+      atualizado.prioridade = novaPrioridade;
+    }
   }
 
   pacientes[indice] = atualizado;
@@ -98,6 +140,16 @@ export function alterarPrioridade(
   novaPrioridade: NivelPrioridade,
 ): Paciente {
   return atualizarPaciente(id, { prioridade: novaPrioridade });
+}
+
+export function obterHistoricoPrioridade(
+  id: string,
+): HistoricoAlteracaoPrioridade[] {
+  const paciente = buscarPorId(id);
+  if (!paciente) {
+    throw new Error(`Paciente com id ${id} não encontrado.`);
+  }
+  return [...paciente.historicoPrioridade];
 }
 
 export function obterQuantidade(): number {
@@ -112,6 +164,7 @@ const pacienteService = {
   buscarPorCpf,
   atualizarPaciente,
   alterarPrioridade,
+  obterHistoricoPrioridade,
   limparPacientes,
   obterQuantidade,
 };
