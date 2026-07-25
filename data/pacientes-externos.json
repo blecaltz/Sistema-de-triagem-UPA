@@ -1,0 +1,42 @@
+[
+  {
+    "nome": "Ana Souza",
+    "idade": 34,
+    "cpf": "529.982.247-25",
+    "telefone": "(11) 91234-5678",
+    "email": "ana.souza@email.com",
+    "sintomas": ["dor leve", "tontura"]
+  },
+  {
+    "nome": "Carlos Mendes",
+    "idade": 67,
+    "cpf": "390.533.447-05",
+    "telefone": "21987654321",
+    "email": "carlos.mendes@email.com",
+    "sintomas": ["febre alta", "vômito persistente"]
+  },
+  {
+    "nome": "Beatriz Lima",
+    "idade": 1,
+    "cpf": "111.444.777-35",
+    "telefone": "(21) 99876-5432",
+    "email": "resp.beatriz@email.com",
+    "sintomas": ["febre alta"]
+  },
+  {
+    "nome": "Diego Rocha",
+    "idade": 45,
+    "cpf": "153.509.460-56",
+    "telefone": "11912345678",
+    "email": "diego.rocha@email.com",
+    "sintomas": ["dor torácica", "falta de ar intensa"]
+  },
+  {
+    "nome": "Elena Martins",
+    "idade": 28,
+    "cpf": "074.327.930-18",
+    "telefone": "(31) 3456-7890",
+    "email": "elena.martins@email.com",
+    "sintomas": ["resfriado", "coriza"]
+  }
+]

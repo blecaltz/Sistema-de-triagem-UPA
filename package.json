@@ -1,0 +1,36 @@
+{
+  "name": "sistema-triagem-upa",
+  "version": "1.0.0",
+  "description": "Sistema de Triagem e Gerenciamento de Atendimento para UPA (TypeScript / Node.js)",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "build": "tsc",
+    "test": "tsx --test tests/**/*.test.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blecaltz/SistemadeTriagemparaUPA.git"
+  },
+  "keywords": [
+    "typescript",
+    "upa",
+    "triagem",
+    "nodejs"
+  ],
+  "author": "blecaltz",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/blecaltz/SistemadeTriagemparaUPA/issues"
+  },
+  "homepage": "https://github.com/blecaltz/SistemadeTriagemparaUPA#readme",
+  "dependencies": {
+    "ts-pattern": "^5.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "tsx": "^4.23.1",
+    "typescript": "^7.0.2"
+  }
+}
